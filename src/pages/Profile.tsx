@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { mainDetoxPlan } from '@/data/detoxPlan';
 
 export default function Profile() {
-  const { progress, resetProgress, availableBadges, testMode, toggleTestMode } = useDetoxProgress();
+  const { progress, resetProgress, availableBadges } = useDetoxProgress();
   const { toast } = useToast();
 
   const handleReset = () => {
@@ -223,23 +223,6 @@ export default function Profile() {
                 <RotateCcw size={16} className="mr-2" />
                 Resetar Progresso
               </Button>
-
-              {/* Botão de Modo Teste */}
-              <div className="pt-3 border-t">
-                <Button 
-                  onClick={toggleTestMode} 
-                  variant={testMode ? "default" : "outline"}
-                  className="w-full"
-                >
-                  {testMode ? "🧪 Modo Teste Ativo" : "🔒 Ativar Modo Teste"}
-                </Button>
-                <p className="text-xs text-muted-foreground mt-2 text-center">
-                  {testMode 
-                    ? "Todos os dias liberados + conclusão rápida disponível" 
-                    : "Modo normal: liberação sequencial de dias"
-                  }
-                </p>
-              </div>
             </div>
           </div>
         </Card>

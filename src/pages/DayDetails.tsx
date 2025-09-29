@@ -13,7 +13,7 @@ import { useEffect } from 'react';
 export default function DayDetails() {
   const { dayNumber } = useParams<{ dayNumber: string }>();
   const navigate = useNavigate();
-  const { progress, getDayProgress, completeDay, testMode, completeAllDayTasks } = useDetoxProgress();
+  const { progress, getDayProgress, completeDay, completeAllDayTasks } = useDetoxProgress();
   const { toast } = useToast();
 
   const dayNum = parseInt(dayNumber || '1');
@@ -142,17 +142,6 @@ export default function DayDetails() {
                 </span>
               </div>
 
-              {/* Botão de Conclusão Rápida - Modo Teste */}
-              {testMode && !dayProgress.isCompleted && (
-                <Button 
-                  onClick={() => completeAllDayTasks(dayNum, dayData.tasks)}
-                  variant="secondary"
-                  size="sm"
-                  className="w-full mt-3 bg-white/20 hover:bg-white/30 text-white border-white/30"
-                >
-                  🚀 Concluir Todas as Etapas (Teste)
-                </Button>
-              )}
             </div>
           </Card>
         </div>

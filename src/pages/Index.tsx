@@ -10,17 +10,12 @@ import { WeekAccordion } from '@/components/WeekAccordion';
 import { ProgressBar } from '@/components/ProgressBar';
 import { useDetoxProgress } from '@/hooks/useDetoxProgress';
 import { detox21Days } from '@/data/detoxPlan';
-import TestView from './TestView';
+
 import logoDetoxPerfeito from '@/assets/logo-detox-perfeito.png';
 
 const Index = () => {
   const navigate = useNavigate();
-  const { progress, startDetox, testMode } = useDetoxProgress();
-
-  // Se modo teste estiver ativo, mostrar TestView
-  if (testMode) {
-    return <TestView />;
-  }
+  const { progress, startDetox, getNextUnlockInfo } = useDetoxProgress();
 
   // Verificar se é primeira vez e redirecionar para onboarding
   useEffect(() => {
@@ -118,6 +113,31 @@ const Index = () => {
             />
           </div>
         )}
+
+        {/* Informações de próximo desbloqueio */}
+        {(() => {
+          const nextUnlock = getNextUnlockInfo();
+          if (nextUnlock && nextUnlock.requiresCompletion && nextUnlock.nextDay <= 21) {
+            return (
+              <Card className="mb-6 p-4 bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/20">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/20 rounded-full">
+                    <Star className="w-5 h-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-primary mb-1">
+                      🚀 Próximo Desbloqueio
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Complete o Dia {nextUnlock.dayToComplete} para desbloquear o Dia {nextUnlock.nextDay}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            );
+          }
+          return null;
+        })()}
 
         {/* Programa completo - Celebração */}
         {progress.completedDays.length === 21 && (

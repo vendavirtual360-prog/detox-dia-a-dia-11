@@ -12,7 +12,17 @@ const initialProgress: UserProgress = {
   lastActivity: undefined,
 };
 
-const initialTestMode = false;
+// Função para calcular dias desbloqueados
+const getUnlockedDays = (completedDays: number[], startDate?: Date): number => {
+  // Primeira semana (dias 1-7) sempre liberada
+  if (completedDays.length < 7) {
+    return 7; // Permite acesso aos 7 primeiros dias
+  }
+  
+  // A partir do dia 8, desbloqueio progressivo
+  const maxCompletedDay = Math.max(...completedDays, 0);
+  return Math.min(maxCompletedDay + 1, 21);
+};
 
 const availableBadges: Omit<Badge, 'unlockedAt'>[] = [
   {
@@ -61,7 +71,6 @@ const availableBadges: Omit<Badge, 'unlockedAt'>[] = [
 
 export function useDetoxProgress() {
   const [progress, setProgress] = useLocalStorage<UserProgress>('detox-progress', initialProgress);
-  const [testMode, setTestMode] = useLocalStorage<boolean>('detox-test-mode', initialTestMode);
   const { toast } = useToast();
 
   const startDetox = () => {
@@ -114,6 +123,59 @@ export function useDetoxProgress() {
     });
   };
 
+  // Função para gerar mensagens motivacionais
+  const getMotivationalMessage = (completedDay: number, totalCompleted: number) => {
+    const messages: { [key: number]: { title: string; description: string } } = {
+      1: {
+        title: "🌟 Primeiro Dia Conquistado!",
+        description: "Parabéns! Amanhã você vai conhecer um suco energizante especial!"
+      },
+      2: {
+        title: "💪 Segundo Dia Completo!",
+        description: "Você está criando um hábito incrível! Prepare-se para algo refrescante amanhã!"
+      },
+      3: {
+        title: "🔥 Três Dias de Sucesso!",
+        description: "Sua energia já está aumentando! Um suco purificador te espera amanhã!"
+      },
+      7: {
+        title: "🏆 Primeira Semana Concluída!",
+        description: "Incrível! Prepare-se, a Semana 2 traz novos desafios e receitas poderosas!"
+      },
+      14: {
+        title: "⚡ Duas Semanas de Poder!",
+        description: "Você está na reta final! A Semana 3 será épica - transformação total!"
+      },
+      21: {
+        title: "👑 DETOX MASTER CONQUISTADO!",
+        description: "PARABÉNS! Você completou 21 dias de transformação total! Você é incrível!"
+      }
+    };
+
+    // Mensagens especiais para marcos
+    if (messages[completedDay]) {
+      return messages[completedDay];
+    }
+
+    // Mensagens genéricas baseadas na semana
+    if (completedDay <= 7) {
+      return {
+        title: "🌱 Progresso Incrível!",
+        description: "Cada dia que passa você fica mais forte! Continue assim!"
+      };
+    } else if (completedDay <= 14) {
+      return {
+        title: "🚀 Energia em Alta!",
+        description: "Semana 2 em andamento! Você está arrasando nessa jornada!"
+      };
+    } else {
+      return {
+        title: "💎 Reta Final!",
+        description: "Você está quase lá! Cada dia te aproxima do título de Detox Master!"
+      };
+    }
+  };
+
   const completeDay = (day: number) => {
     if (progress.completedDays.includes(day)) {
       return;
@@ -137,10 +199,23 @@ export function useDetoxProgress() {
 
     setProgress(newProgress);
 
+    // Mensagem motivacional baseada no dia completado
+    const motivationalMessage = getMotivationalMessage(day, newCompletedDays.length);
+    
     toast({
       title: "🎊 Dia Completado!",
       description: `Parabéns! Dia ${day} concluído com sucesso. +${bonusPoints} pontos bônus!`,
     });
+
+    // Toast adicional com spoiler motivacional após 2 segundos
+    setTimeout(() => {
+      if (motivationalMessage) {
+        toast({
+          title: motivationalMessage.title,
+          description: motivationalMessage.description,
+        });
+      }
+    }, 2000);
   };
 
   const checkForNewBadges = (currentProgress: UserProgress): Badge[] => {
@@ -193,21 +268,38 @@ export function useDetoxProgress() {
   const getDayProgress = (day: number) => {
     const isDayCompleted = progress.completedDays.includes(day);
     const dayTasks = progress.completedTasks.filter(taskId => taskId.startsWith(`day${day}_`));
+    const unlockedDays = getUnlockedDays(progress.completedDays, progress.startDate);
+    
     return {
       isCompleted: isDayCompleted,
       completedTasks: dayTasks.length,
-      isAvailable: testMode ? true : day <= progress.currentDay
+      isAvailable: day <= unlockedDays
     };
   };
 
-  const toggleTestMode = () => {
-    setTestMode(!testMode);
-    toast({
-      title: testMode ? "🔒 Modo Normal Ativado" : "🧪 Modo Teste Ativado",
-      description: testMode 
-        ? "Liberação sequencial de dias ativada" 
-        : "Todos os dias liberados para teste",
-    });
+  const getNextUnlockInfo = () => {
+    const unlockedDays = getUnlockedDays(progress.completedDays, progress.startDate);
+    
+    if (unlockedDays >= 21) {
+      return null; // Todos os dias desbloqueados
+    }
+    
+    const nextDay = unlockedDays + 1;
+    
+    // Se ainda está na primeira semana, todos os dias estão liberados
+    if (nextDay <= 7) {
+      return null;
+    }
+    
+    // Precisa completar o dia anterior para desbloquear o próximo
+    const dayToComplete = nextDay - 1;
+    const isDayCompleted = progress.completedDays.includes(dayToComplete);
+    
+    return {
+      nextDay,
+      requiresCompletion: !isDayCompleted,
+      dayToComplete
+    };
   };
 
   const completeAllDayTasks = (dayNumber: number, dayTasks: any[]) => {
@@ -256,6 +348,17 @@ export function useDetoxProgress() {
       title: "🚀 Dia Completado Rapidamente!",
       description: `Dia ${dayNumber} concluído com ${taskIds.length} tarefas. +${totalPoints} pontos!`,
     });
+
+    // Mensagem motivacional
+    const motivationalMessage = getMotivationalMessage(dayNumber, newProgress.completedDays.length);
+    setTimeout(() => {
+      if (motivationalMessage) {
+        toast({
+          title: motivationalMessage.title,
+          description: motivationalMessage.description,
+        });
+      }
+    }, 2000);
   };
 
   return {
@@ -265,9 +368,8 @@ export function useDetoxProgress() {
     completeDay,
     resetProgress,
     getDayProgress,
+    getNextUnlockInfo,
     availableBadges,
-    testMode,
-    toggleTestMode,
     completeAllDayTasks
   };
 }
