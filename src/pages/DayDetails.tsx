@@ -13,7 +13,7 @@ import { useEffect } from 'react';
 export default function DayDetails() {
   const { dayNumber } = useParams<{ dayNumber: string }>();
   const navigate = useNavigate();
-  const { progress, getDayProgress, completeDay, completeAllDayTasks } = useDetoxProgress();
+  const { progress, getDayProgress, completeDay } = useDetoxProgress();
   const { toast } = useToast();
 
   const dayNum = parseInt(dayNumber || '1');

@@ -21,7 +21,7 @@ interface TestDayCardProps {
 
 export function TestDayCard({ day }: TestDayCardProps) {
   const navigate = useNavigate();
-  const { progress, getDayProgress, completeAllDayTasks, getNextUnlockInfo } = useDetoxProgress();
+  const { progress, getDayProgress, getNextUnlockInfo } = useDetoxProgress();
   
   const dayProgress = getDayProgress(day.day);
   const nextUnlockInfo = getNextUnlockInfo();
@@ -150,11 +150,11 @@ export function TestDayCard({ day }: TestDayCardProps) {
 
             {/* Action Buttons */}
             {!isBlocked && (
-              <div className="flex gap-2 mb-4">
+              <div className="mb-4">
                 <Button 
                   onClick={() => navigate(`/dia/${day.day}`)}
                   variant={dayProgress.isCompleted ? "secondary" : "default"}
-                  className="flex-1"
+                  className="w-full"
                   size="sm"
                 >
                   {dayProgress.isCompleted ? (
@@ -166,18 +166,6 @@ export function TestDayCard({ day }: TestDayCardProps) {
                     "Começar Dia"
                   )}
                 </Button>
-                
-                {/* Quick Complete Button - apenas se não estiver completo */}
-                {!dayProgress.isCompleted && (
-                  <Button 
-                    onClick={() => completeAllDayTasks(day.day, day.tasks)}
-                    variant="outline"
-                    size="sm"
-                    className="border-dashed border-primary/50 hover:border-primary"
-                  >
-                    🚀 Concluir Rápido
-                  </Button>
-                )}
               </div>
             )}
 

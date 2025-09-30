@@ -12,14 +12,14 @@ const initialProgress: UserProgress = {
   lastActivity: undefined,
 };
 
-// Função para calcular dias desbloqueados
+// Função para calcular dias desbloqueados - progressivo
 const getUnlockedDays = (completedDays: number[], startDate?: Date): number => {
-  // Primeira semana (dias 1-7) sempre liberada
-  if (completedDays.length < 7) {
-    return 7; // Permite acesso aos 7 primeiros dias
+  // Dia 1 sempre liberado
+  if (completedDays.length === 0) {
+    return 1;
   }
   
-  // A partir do dia 8, desbloqueio progressivo
+  // Desbloqueio progressivo: próximo dia só liberado quando o anterior estiver completo
   const maxCompletedDay = Math.max(...completedDays, 0);
   return Math.min(maxCompletedDay + 1, 21);
 };
@@ -286,11 +286,6 @@ export function useDetoxProgress() {
     
     const nextDay = unlockedDays + 1;
     
-    // Se ainda está na primeira semana, todos os dias estão liberados
-    if (nextDay <= 7) {
-      return null;
-    }
-    
     // Precisa completar o dia anterior para desbloquear o próximo
     const dayToComplete = nextDay - 1;
     const isDayCompleted = progress.completedDays.includes(dayToComplete);
@@ -302,65 +297,6 @@ export function useDetoxProgress() {
     };
   };
 
-  const completeAllDayTasks = (dayNumber: number, dayTasks: any[]) => {
-    if (progress.completedDays.includes(dayNumber)) {
-      toast({
-        title: "⚠️ Dia já concluído",
-        description: `O dia ${dayNumber} já foi completado anteriormente.`,
-      });
-      return;
-    }
-
-    // Marcar todas as tarefas como concluídas
-    const taskIds = dayTasks.map(task => task.id);
-    const newCompletedTasks = [...progress.completedTasks, ...taskIds.filter(id => !progress.completedTasks.includes(id))];
-    
-    // Calcular pontos (+10 por tarefa + 20 bônus do dia)
-    const taskPoints = taskIds.length * 10;
-    const dayBonus = 20;
-    const totalPoints = taskPoints + dayBonus;
-    
-    const newProgress = {
-      ...progress,
-      completedTasks: newCompletedTasks,
-      completedDays: [...progress.completedDays, dayNumber].sort((a, b) => a - b),
-      totalPoints: progress.totalPoints + totalPoints,
-      currentDay: Math.max(progress.currentDay, dayNumber + 1),
-      lastActivity: new Date()
-    };
-
-    // Verificar badges
-    const newBadges = checkForNewBadges(newProgress);
-    if (newBadges.length > 0) {
-      newProgress.badges = [...progress.badges, ...newBadges];
-      
-      newBadges.forEach(badge => {
-        toast({
-          title: `🎉 Novo Badge Desbloqueado!`,
-          description: `${badge.icon} ${badge.title}: ${badge.description}`,
-        });
-      });
-    }
-
-    setProgress(newProgress);
-
-    toast({
-      title: "🚀 Dia Completado Rapidamente!",
-      description: `Dia ${dayNumber} concluído com ${taskIds.length} tarefas. +${totalPoints} pontos!`,
-    });
-
-    // Mensagem motivacional
-    const motivationalMessage = getMotivationalMessage(dayNumber, newProgress.completedDays.length);
-    setTimeout(() => {
-      if (motivationalMessage) {
-        toast({
-          title: motivationalMessage.title,
-          description: motivationalMessage.description,
-        });
-      }
-    }, 2000);
-  };
-
   return {
     progress,
     startDetox,
@@ -369,7 +305,6 @@ export function useDetoxProgress() {
     resetProgress,
     getDayProgress,
     getNextUnlockInfo,
-    availableBadges,
-    completeAllDayTasks
+    availableBadges
   };
 }
