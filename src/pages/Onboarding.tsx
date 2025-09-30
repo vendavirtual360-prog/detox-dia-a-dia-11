@@ -43,9 +43,9 @@ export default function Onboarding() {
 
         {/* Bloco de Destaque */}
         <div className="bg-gradient-to-r from-primary/90 to-primary text-primary-foreground p-6 rounded-2xl text-center shadow-lg animate-[fade-in_1s_ease-out]">
-          <h2 className="text-xl font-bold mb-2">21 Dias de Transformação</h2>
-          <p className="text-sm opacity-95">
-            Baseado nas melhores práticas de desintoxicação natural
+          <h2 className="text-xl font-bold mb-3">🌀 21 Dias de Transformação</h2>
+          <p className="text-sm opacity-95 leading-relaxed">
+            📌 "Aceite o desafio: conquiste saúde, vitalidade e novas conquistas a cada dia"
           </p>
         </div>
 
@@ -69,7 +69,7 @@ export default function Onboarding() {
         </div>
 
         {/* CTA Button */}
-        <div className="space-y-4 animate-[fade-in_1.4s_ease-out]">
+        <div className="space-y-4 animate-[fade-in_1.4s_ease-out] pb-8">
           <Button 
             onClick={handleStart}
             size="lg"
